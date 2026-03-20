@@ -1,0 +1,84 @@
+version: 2
+
+models:
+  - name: stg_trips_2024
+    description: Cleaned 2024 yellow taxi trips with snake_case columns and garbage dates removed
+    columns:
+      - name: vendor_id
+        tests:
+          - not_null
+      - name: pickup_datetime
+        tests:
+          - not_null
+      - name: pickup_location_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_zones')
+              field: location_id
+      - name: dropoff_location_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_zones')
+              field: location_id
+      - name: data_year
+        tests:
+          - accepted_values:
+              values: [2024]
+
+  - name: stg_trips_2025
+    description: Cleaned 2025 yellow taxi trips with snake_case columns, includes cbd_congestion_fee
+    columns:
+      - name: vendor_id
+        tests:
+          - not_null
+      - name: pickup_datetime
+        tests:
+          - not_null
+      - name: pickup_location_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_zones')
+              field: location_id
+      - name: dropoff_location_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_zones')
+              field: location_id
+      - name: data_year
+        tests:
+          - accepted_values:
+              values: [2025]
+
+  - name: stg_trips_unioned
+    description: Union of 2024 and 2025 trips with computed time dimensions and flags
+    columns:
+      - name: pickup_datetime
+        tests:
+          - not_null
+      - name: data_year
+        tests:
+          - accepted_values:
+              values: [2024, 2025]
+      - name: trip_duration_minutes
+        description: Trip duration computed from pickup/dropoff timestamps
+      - name: is_post_congestion_pricing
+        description: True for trips on or after Jan 5, 2025
+
+  - name: stg_zones
+    description: Taxi zone lookup with Manhattan and congestion zone flags
+    columns:
+      - name: location_id
+        tests:
+          - unique
+          - not_null
+      - name: borough
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Manhattan', 'Bronx', 'Brooklyn', 'Queens', 'Staten Island', 'EWR', 'Unknown', 'N/A']
+      - name: is_congestion_zone
+        description: True for Manhattan zones below 60th St (congestion relief zone)

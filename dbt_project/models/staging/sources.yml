@@ -1,0 +1,54 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw NYC TLC Yellow Taxi data loaded directly from Parquet/CSV into DuckDB
+    schema: main
+    tables:
+      - name: raw_trips_2024
+        description: Yellow taxi trip records for 2024 (12 months, full year baseline)
+        loaded_at_field: tpep_pickup_datetime
+        freshness:
+          warn_after: { count: 7, period: day }
+          error_after: { count: 30, period: day }
+        columns:
+          - name: VendorID
+            tests:
+              - not_null
+          - name: tpep_pickup_datetime
+            tests:
+              - not_null
+          - name: PULocationID
+            tests:
+              - not_null
+          - name: DOLocationID
+            tests:
+              - not_null
+
+      - name: raw_trips_2025
+        description: Yellow taxi trip records for 2025 (Jan-Nov, includes cbd_congestion_fee)
+        loaded_at_field: tpep_pickup_datetime
+        freshness:
+          warn_after: { count: 7, period: day }
+          error_after: { count: 30, period: day }
+        columns:
+          - name: VendorID
+            tests:
+              - not_null
+          - name: tpep_pickup_datetime
+            tests:
+              - not_null
+          - name: PULocationID
+            tests:
+              - not_null
+          - name: DOLocationID
+            tests:
+              - not_null
+
+      - name: raw_zones
+        description: NYC taxi zone lookup (265 zones)
+        columns:
+          - name: LocationID
+            tests:
+              - unique
+              - not_null

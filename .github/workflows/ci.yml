@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install uv
+        run: pip install uv
+      - name: Sync dependencies
+        run: uv sync --extra dev
+      - name: Ruff check
+        run: .venv/bin/ruff check .
+      - name: Ruff format check
+        run: .venv/bin/ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install uv
+        run: pip install uv
+      - name: Sync dependencies
+        run: uv sync --extra dev
+      - name: Run tests
+        run: .venv/bin/pytest tests/ -v
+
+  dbt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install uv
+        run: pip install uv
+      - name: Sync dependencies
+        run: uv sync --extra dev
+      - name: Download 1-month test data
+        run: |
+          mkdir -p data/raw
+          .venv/bin/python -c "
+          from ingestion.download_tlc_data import download_month
+          download_month(2025, 1)
+          "
+      - name: Ingest test data
+        run: |
+          .venv/bin/python -c "
+          from ingestion.load_raw import load_year_table, load_zone_lookup
+          load_year_table(2025)
+          load_zone_lookup()
+          "
+      - name: dbt deps
+        run: .venv/bin/dbt deps --profiles-dir . --project-dir dbt_project
+      - name: dbt build
+        run: .venv/bin/dbt build --profiles-dir . --project-dir dbt_project
+      - name: dbt test
+        run: .venv/bin/dbt test --profiles-dir . --project-dir dbt_project

@@ -1,0 +1,37 @@
+# Data files
+data/raw/*.parquet
+data/raw/*.csv
+*.duckdb
+*.duckdb.wal
+
+# Model artifacts
+forecasting/models/*.joblib
+forecasting/models/*.json
+forecasting/models/*.pkl
+
+# Environment
+.env
+.venv/
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# dbt
+dbt_project/target/
+dbt_project/logs/
+dbt_project/dbt_packages/
+
+# Streamlit
+.streamlit/
+
+# Misc
+*.egg-info/
+dist/
+build/

@@ -1,0 +1,44 @@
+[project]
+name = "rideops-ai"
+version = "0.1.0"
+description = "Agentic data engineering platform for NYC Yellow Taxi demand intelligence"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    # Ingestion
+    "requests>=2.31",
+    "duckdb>=1.1",
+    "pyarrow>=15.0",
+    "pandas>=2.2",
+    # dbt
+    "dbt-core>=1.8,<1.10",
+    "dbt-duckdb>=1.8,<1.10",
+    # Forecasting
+    "statsmodels>=0.14",
+    "xgboost>=2.0",
+    "scikit-learn>=1.4",
+    "numpy>=1.26,<2.1",
+    "joblib>=1.3",
+    # Agent
+    "anthropic>=0.39",
+    # App
+    "streamlit>=1.38",
+    "plotly>=5.22",
+    # Utilities
+    "python-dotenv>=1.0",
+    "scipy>=1.12",
+]
+
+[project.optional-dependencies]
+prophet = ["prophet>=1.1"]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

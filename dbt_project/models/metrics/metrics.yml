@@ -1,0 +1,89 @@
+version: 2
+
+models:
+  - name: congestion_immediate_window
+    description: >
+      Exploratory before/after comparison around congestion pricing launch.
+      Jan 1-4 vs Jan 6-14, 2025. Shows observed differences, not causal effects.
+    columns:
+      - name: window_type
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['pre_launch', 'post_launch']
+      - name: trip_count
+        tests:
+          - not_null
+
+  - name: congestion_yoy_comparison
+    description: >
+      Year-over-year comparison for Jan 6-31 (2024 vs 2025), matched by
+      day-of-week and hour. Shows observed differences, not causal effects.
+    columns:
+      - name: data_year
+        tests:
+          - not_null
+          - accepted_values:
+              values: [2024, 2025]
+      - name: trip_count
+        tests:
+          - not_null
+
+  - name: congestion_zone_split
+    description: >
+      Congestion-zone vs non-congestion-zone comparison across three groups:
+      Manhattan congestion zone, Manhattan above 60th, outer borough.
+      Exploratory difference-in-differences style — not causal.
+    columns:
+      - name: zone_group
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['manhattan_congestion_zone', 'manhattan_above_60th', 'outer_borough']
+      - name: trip_count
+        tests:
+          - not_null
+
+  - name: hourly_zone_demand
+    description: Hourly trip count by zone and date. Core input for forecasting models.
+    columns:
+      - name: zone_id
+        tests:
+          - not_null
+      - name: trip_count
+        tests:
+          - not_null
+
+  - name: daily_borough_demand
+    description: Daily trip aggregation by borough with YoY data_year column
+    columns:
+      - name: borough
+        tests:
+          - not_null
+      - name: trip_count
+        tests:
+          - not_null
+
+  - name: airport_trip_summary
+    description: Daily metrics for JFK and LaGuardia airport trips (pickups and dropoffs)
+    columns:
+      - name: airport
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['JFK', 'LGA']
+      - name: trip_count
+        tests:
+          - not_null
+
+  - name: weekday_hour_baselines
+    description: >
+      Average trip count by day-of-week and hour derived from 2024 data ONLY.
+      Serves as the pre-congestion-pricing baseline for comparison.
+    columns:
+      - name: zone_id
+        tests:
+          - not_null
+      - name: avg_trip_count
+        tests:
+          - not_null

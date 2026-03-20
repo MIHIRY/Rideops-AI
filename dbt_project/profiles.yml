@@ -1,0 +1,7 @@
+rideops:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "D:/Projects/NYC/Mihir/rideops-ai/data/rideops.duckdb"
+      threads: 4

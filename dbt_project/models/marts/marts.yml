@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: dim_zone
+    description: Taxi zone dimension with surrogate key, borough, zone name, and congestion zone classification
+    columns:
+      - name: zone_key
+        description: Surrogate key derived from location_id
+        tests:
+          - unique
+          - not_null
+      - name: location_id
+        tests:
+          - unique
+          - not_null
+      - name: borough
+        tests:
+          - not_null
+
+  - name: dim_date
+    description: Date dimension 2024-2025 with day-of-week, holidays, and congestion analysis windows
+    columns:
+      - name: date_day
+        tests:
+          - unique
+          - not_null
+      - name: congestion_analysis_window
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['baseline_2024', 'pre_launch', 'post_launch_week1', 'post_launch_week2', 'steady_state']
+
+  - name: fact_trips
+    description: Trip fact table with surrogate key, dimension FKs, financials, and data regime
+    columns:
+      - name: trip_id
+        description: Surrogate key (hash of vendor_id, pickup/dropoff datetime, pickup/dropoff location)
+        tests:
+          - not_null
+      - name: pickup_location_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_zone')
+              field: location_id
+      - name: dropoff_location_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_zone')
+              field: location_id
+      - name: data_regime
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['pre_policy', 'transition', 'post_policy']
